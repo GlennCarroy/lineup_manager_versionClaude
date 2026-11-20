@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, ElementRef, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 
 import { TrackPassage } from '../../../../models/jam.model';
+import { buildWheel, WHEEL_CENTER, WHEEL_SIZE, WheelKey } from './action-wheel';
 import {
   TRACK_CENTER_MARKS,
   TRACK_INNER_PATH,
@@ -15,7 +16,24 @@ import {
 // Nombre de passages par zone et par issue
 export type TrackHeat = Record<string, { win: number; loss: number }>;
 
+// Nombre de passages des blockers par zone
+export type TrackCounts = Record<string, number>;
+
 export type TrackLabels = { win: string; loss: string };
+
+// Pastille blockers (unités SVG) : chiffre de 27 unités, soit ≈ 10 px quand le track fait 373 px de large (écran 1280×800)
+export const BADGE_FONT_SIZE = 27;
+export const BADGE_RADIUS = 19;
+// Numéro de zone et pastille côte à côte, centrés ensemble sur la zone (≈ 60 unités sur 71 de large)
+const NUMBER_SHIFT = -21;
+const BADGE_SHIFT = 11;
+
+// Couleurs des secteurs de la roue : remplissage, et texte lisible dessus
+const WHEEL_COLORS: Record<WheelKey, { fill: string; text: string }> = {
+  win: { fill: '#10b981', text: '#03140d' },
+  loss: { fill: '#ff3b4a', text: '#1a0306' },
+  line: { fill: '#fb923c', text: '#1c0d02' },
+};
 
 type Rgb = [number, number, number];
 
@@ -62,16 +80,23 @@ function volume(total: number): number {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown.escape)': 'closePopover()',
+    // Un clic n'importe où ailleurs ferme le panneau ; le clic sur une zone ne remonte pas jusqu'ici
+    '(document:click)': 'closePopover()',
   },
 })
 export class TrackFieldComponent {
+  // Passages de la jammeuse
   readonly heat = input.required<TrackHeat>();
   readonly labels = input.required<TrackLabels>();
+  // Passages de la ligne de blockers, affichés en pastille orange
+  readonly blockerCounts = input<TrackCounts>({});
+  readonly blockerLabel = input('Blockers');
   readonly enabled = input(false);
   // Texte affiché au centre du track
   readonly label = input('');
 
   readonly passageChosen = output<{ zoneId: string; outcome: TrackPassage['outcome'] }>();
+  readonly blockerPassageChosen = output<{ zoneId: string }>();
 
   private readonly wrapper = viewChild.required<ElementRef<HTMLElement>>('wrapper');
 
@@ -82,13 +107,66 @@ export class TrackFieldComponent {
   protected readonly lanePath = TRACK_LANE_PATH;
   protected readonly sectorBoundaries = TRACK_SECTOR_BOUNDARIES;
   protected readonly centerMarks = TRACK_CENTER_MARKS;
+  protected readonly badgeFontSize = BADGE_FONT_SIZE;
+  protected readonly badgeRadius = BADGE_RADIUS;
 
-  // Zone ouverte et position du panneau, relative au conteneur du track
-  protected readonly popover = signal<{ zone: TrackZone; x: number; y: number } | null>(null);
+  // Zone ouverte, point cliqué et taille du track au moment du clic (px, relatifs au conteneur du track)
+  protected readonly popover = signal<{ zone: TrackZone; x: number; y: number; trackCenter: { x: number; y: number } } | null>(
+    null,
+  );
+  // Secteur survolé à la souris : il s'agrandit et les autres s'estompent
+  protected readonly hovered = signal<WheelKey | null>(null);
+
+  protected readonly wheelSize = WHEEL_SIZE;
+  protected readonly wheelCenter = WHEEL_CENTER;
+
+  // Roue d'action : position, secteurs, libellés et compteurs de la zone ouverte
+  protected readonly wheel = computed(() => {
+    const current = this.popover();
+    if (current === null) {
+      return null;
+    }
+    const hovered = this.hovered();
+    const { win, loss } = this.heatOf(current.zone.id);
+    const counts: Record<WheelKey, number> = { win, loss, line: this.blockerCount(current.zone) };
+    const labels: Record<WheelKey, string> = { win: this.labels().win, loss: this.labels().loss, line: this.blockerLabel() };
+    const wedges = buildWheel(current.x, current.y, current.trackCenter, hovered);
+
+    return {
+      left: current.x - WHEEL_CENTER,
+      top: current.y - WHEEL_CENTER,
+      zoneNumber: current.zone.number,
+      zoneSide: current.zone.side === 'interne' ? 'int' : 'ext',
+      wedges: wedges.map((wedge) => {
+        const lit = hovered === null || hovered === wedge.key;
+        return {
+          ...wedge,
+          label: labels[wedge.key],
+          count: counts[wedge.key],
+          fill: WHEEL_COLORS[wedge.key].fill,
+          opacity: hovered === null ? 0.92 : lit ? 1 : 0.3,
+          textColor: lit ? WHEEL_COLORS[wedge.key].text : 'rgba(255,255,255,0.6)',
+        };
+      }),
+    };
+  });
 
   protected zoneTitle(zone: TrackZone): string {
     const { win, loss } = this.heatOf(zone.id);
-    return `${zone.id}: ${win} ${this.labels().win}, ${loss} ${this.labels().loss}`;
+    return `${zone.id}: ${win} ${this.labels().win}, ${loss} ${this.labels().loss}, ${this.blockerCount(zone)} ${this.blockerLabel()}`;
+  }
+
+  protected blockerCount(zone: TrackZone): number {
+    return this.blockerCounts()[zone.id] ?? 0;
+  }
+
+  // Le numéro se décale à gauche pour laisser la place à la pastille blockers
+  protected numberX(zone: TrackZone): number {
+    return this.blockerCount(zone) > 0 ? zone.center.x + NUMBER_SHIFT : zone.center.x;
+  }
+
+  protected badgeX(zone: TrackZone): number {
+    return zone.center.x + BADGE_SHIFT;
   }
 
   // Couche verte : teinte selon la part de « win », opacité selon la part et le volume
@@ -131,19 +209,32 @@ export class TrackFieldComponent {
       return;
     }
     const rect = this.wrapper().nativeElement.getBoundingClientRect();
-    this.popover.set({ zone, x: event.clientX - rect.left, y: event.clientY - rect.top });
+    // L'éventail s'ouvre sur le point cliqué, tourné vers le centre du track
+    this.hovered.set(null);
+    this.popover.set({
+      zone,
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+      trackCenter: { x: rect.width / 2, y: rect.height / 2 },
+    });
   }
 
   protected closePopover(): void {
     this.popover.set(null);
+    this.hovered.set(null);
   }
 
-  protected choose(outcome: TrackPassage['outcome']): void {
+  // Un clic sur un secteur enregistre le passage et referme la roue
+  protected pick(key: WheelKey): void {
     const current = this.popover();
     if (current === null) {
       return;
     }
-    this.passageChosen.emit({ zoneId: current.zone.id, outcome });
+    if (key === 'line') {
+      this.blockerPassageChosen.emit({ zoneId: current.zone.id });
+    } else {
+      this.passageChosen.emit({ zoneId: current.zone.id, outcome: key });
+    }
     this.closePopover();
   }
 

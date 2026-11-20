@@ -1,37 +1,44 @@
-<section class="flex h-full max-h-[33vh] min-h-48 flex-col gap-3 rounded-sm border border-track-line bg-track-panel p-4">
-  <header class="flex items-center justify-between gap-4">
-    <h2 class="font-display text-2xl font-bold uppercase tracking-wide">Track</h2>
+<!--
+  À partir de md, la carte est posée en absolu sur l'élément hôte : elle prend la hauteur de la ligne de la grille,
+  donnée par la colonne Stats, sans jamais l'agrandir. En une colonne (mobile), elle garde une hauteur fixe.
+  Titre et légende sont dans une colonne à gauche, le track occupe le reste sans qu'ils se chevauchent.
+-->
+<section
+  class="flex h-[33vh] min-h-48 gap-3 rounded-sm border border-track-line bg-track-panel p-4 md:absolute md:inset-0 md:h-auto md:min-h-0"
+>
+  <div class="flex shrink-0 flex-col justify-between gap-3">
+    <header class="flex flex-col gap-1">
+      <h2 class="font-display text-2xl font-bold uppercase leading-none tracking-wide">Track</h2>
+      @if (activeJam(); as jam) {
+        <p class="font-display text-sm font-bold uppercase tracking-wider text-white/70">Jam {{ jam.jamNumber }}</p>
+      }
+    </header>
 
-    @if (activeJam(); as jam) {
-      <p class="font-display text-sm font-bold uppercase tracking-wider text-white/70">
-        Jam {{ jam.jamNumber }}
-      </p>
-    } @else {
-      <p class="text-xs uppercase tracking-wider text-white/50">Ajoute un jam pour renseigner les passages</p>
-    }
-  </header>
-
-  <div class="grid min-h-0 flex-1 grid-cols-2 gap-4">
-    <div class="flex min-h-0 flex-col">
-      <app-track-field
-        class="flex min-h-0 flex-1 flex-col"
-        [label]="jammerLabel() || '—'"
-        [heat]="jammerHeat()"
-        [labels]="jammerLabels"
-        [enabled]="enabled()"
-        (passageChosen)="addJammerPassage($event)"
-      />
-    </div>
-
-    <div class="flex min-h-0 flex-col">
-      <app-track-field
-        class="flex min-h-0 flex-1 flex-col"
-        [label]="activeJam()?.lineName ?? '—'"
-        [heat]="blockerHeat()"
-        [labels]="blockerLabels"
-        [enabled]="enabled()"
-        (passageChosen)="addBlockerPassage($event)"
-      />
-    </div>
+    <ul class="flex flex-col gap-1 text-[10px] uppercase tracking-wider text-white/60">
+      <li class="flex items-center gap-2">
+        <span class="h-2 w-5 rounded-sm" style="background: linear-gradient(to right, rgb(220 252 231), rgb(22 101 52))"></span>
+        {{ jammerLabels.win }}
+      </li>
+      <li class="flex items-center gap-2">
+        <span class="h-2 w-5 rounded-sm" style="background: linear-gradient(to right, rgb(253 224 71), rgb(185 28 28))"></span>
+        {{ jammerLabels.loss }}
+      </li>
+      <li class="flex items-center gap-2">
+        <span class="flex w-5 justify-center"><span class="size-2.5 rounded-full bg-orange-400"></span></span>
+        {{ blockerLabel }}
+      </li>
+    </ul>
   </div>
+
+  <app-track-field
+    class="block min-h-0 min-w-0 flex-1"
+    [label]="centerLabel()"
+    [heat]="jammerHeat()"
+    [labels]="jammerLabels"
+    [blockerCounts]="blockerCounts()"
+    [blockerLabel]="blockerLabel"
+    [enabled]="enabled()"
+    (passageChosen)="addJammerPassage($event)"
+    (blockerPassageChosen)="addBlockerPassage($event)"
+  />
 </section>

@@ -1,0 +1,32 @@
+<label class="flex flex-col gap-1 font-display text-xs font-bold uppercase tracking-widest text-white/50">
+  League
+  <select
+    (change)="onLeagueChange($event)"
+    class="min-h-11 w-full rounded-sm border border-track-line bg-track-panel px-3 font-body text-sm normal-case tracking-normal text-white [color-scheme:dark]"
+  >
+    <option value="" [selected]="selection.selectedLeagueId() === null">Choisir une league</option>
+    @for (league of selection.leagues(); track league.id) {
+      <option [value]="league.id" [selected]="league.id === selection.selectedLeagueId()">
+        {{ league.name }}
+      </option>
+    }
+  </select>
+</label>
+
+<label class="flex flex-col gap-1 font-display text-xs font-bold uppercase tracking-widest text-white/50">
+  Équipe
+  <select
+    (change)="onTeamChange($event)"
+    [disabled]="selection.selectedLeagueId() === null"
+    class="min-h-11 w-full rounded-sm border border-track-line bg-track-panel px-3 font-body text-sm normal-case tracking-normal text-white disabled:opacity-40 [color-scheme:dark]"
+  >
+    <option value="" [selected]="selection.selectedTeamId() === null">Choisir une équipe</option>
+    @for (team of selection.teams(); track team.id) {
+      <option [value]="team.id" [selected]="team.id === selection.selectedTeamId()">{{ team.name }}</option>
+    }
+  </select>
+</label>
+
+@if (selection.error(); as error) {
+  <p class="text-sm text-hot">{{ error }}</p>
+}

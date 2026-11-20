@@ -1,12 +1,11 @@
 import { computed, Injectable, signal } from '@angular/core';
 
-import { MOCK_JAMS } from '../data/jams.mock';
 import { JamType, TrackPassage } from '../models/jam.model';
 import { MAX_PENALTIES } from '../models/penalty.model';
 
 @Injectable({ providedIn: 'root' })
 export class GameService {
-  private readonly jamsState = signal<JamType[]>(MOCK_JAMS);
+  private readonly jamsState = signal<JamType[]>([]);
 
   readonly jams = this.jamsState.asReadonly();
 

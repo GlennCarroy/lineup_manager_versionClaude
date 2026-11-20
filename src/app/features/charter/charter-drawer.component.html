@@ -7,8 +7,40 @@
     <header class="flex items-start justify-between border-b border-track-line px-5 py-4">
       <div>
         <p class="font-display text-xs font-bold uppercase tracking-[0.3em] text-neon">Charter</p>
-        <h2 id="charter-title" class="font-display text-3xl font-extrabold uppercase leading-none">
-          Joueuses <span class="text-white/40">{{ filteredPlayers().length }}/{{ players().length }}</span>
+        <h2
+          id="charter-title"
+          class="flex flex-wrap items-baseline gap-x-2 font-display text-3xl font-extrabold uppercase leading-none"
+        >
+          <!-- Le titre ouvre le panneau league / équipe -->
+          <button
+            type="button"
+            (click)="selectorOpen.set(!selectorOpen())"
+            [disabled]="isEditing()"
+            [attr.aria-expanded]="showSelector()"
+            aria-controls="charter-team-selector"
+            aria-label="Changer de league ou d'équipe"
+            class="-mb-1.5 -ml-2 -mt-1.5 flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-transparent px-2 uppercase transition hover:border-neon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neon disabled:cursor-default disabled:hover:border-transparent"
+          >
+            <span>{{ title() }}</span>
+            @if (!isEditing()) {
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+                class="shrink-0 text-neon transition-transform"
+                [class.rotate-180]="showSelector()"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            }
+          </button>
+          <span class="text-white/40">{{ filteredPlayers().length }}/{{ players().length }}</span>
         </h2>
       </div>
 
@@ -23,6 +55,14 @@
     </header>
 
     @if (!isEditing()) {
+    @if (showSelector()) {
+      <app-team-selector
+        id="charter-team-selector"
+        class="border-b border-track-line bg-track-night px-5 py-4"
+        (teamChosen)="selectorOpen.set(false)"
+      />
+    }
+
     <div class="flex flex-wrap gap-2 border-b border-track-line px-5 py-3">
       @for (filter of filters; track filter.code) {
         <button
@@ -58,7 +98,8 @@
         <button
           type="button"
           (click)="openCreate()"
-          class="mb-4 w-full rounded-sm border border-dashed border-neon/60 px-4 py-3 font-display text-sm font-bold uppercase tracking-wider text-neon transition hover:bg-neon/10"
+          [disabled]="!hasTeam()"
+          class="mb-4 w-full rounded-sm border border-dashed border-neon/60 px-4 py-3 font-display text-sm font-bold uppercase tracking-wider text-neon transition hover:bg-neon/10 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
         >
           + Ajouter une joueuse
         </button>
@@ -126,7 +167,9 @@
               </button>
             </li>
           } @empty {
-            <li class="py-8 text-center text-sm text-white/50">Aucune joueuse pour ces filtres.</li>
+            <li class="py-8 text-center text-sm text-white/50">
+              {{ hasTeam() ? 'Aucune joueuse pour ces filtres.' : 'Sélectionne une équipe pour voir ses joueuses.' }}
+            </li>
           }
         </ul>
       }

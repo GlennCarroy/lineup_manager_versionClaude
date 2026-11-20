@@ -4,6 +4,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { PlayerType, Position, Specialization } from '../../models/player.model';
 import { CharterDrawerService } from '../../services/charter-drawer.service';
 import { RosterService } from '../../services/roster.service';
+import { TeamSelectionService } from '../../services/team-selection.service';
+import { TeamSelectorComponent } from '../../shared/team-selector/team-selector.component';
 import { PlayerFormComponent } from './player-form/player-form.component';
 
 type CharterFilter = Position | Specialization;
@@ -19,7 +21,7 @@ type FormMode = { kind: 'create' } | { kind: 'edit'; player: PlayerType };
 
 @Component({
   selector: 'app-charter-drawer',
-  imports: [PlayerFormComponent, CdkDrag, CdkDragPlaceholder, CdkDragPreview, CdkDropList],
+  imports: [PlayerFormComponent, TeamSelectorComponent, CdkDrag, CdkDragPlaceholder, CdkDragPreview, CdkDropList],
   templateUrl: './charter-drawer.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -29,6 +31,7 @@ type FormMode = { kind: 'create' } | { kind: 'edit'; player: PlayerType };
 export class CharterDrawerComponent {
   private readonly drawer = inject(CharterDrawerService);
   private readonly rosterService = inject(RosterService);
+  private readonly selection = inject(TeamSelectionService);
 
   protected readonly isOpen = this.drawer.isOpen;
   protected readonly filters = FILTERS;
@@ -39,6 +42,22 @@ export class CharterDrawerComponent {
   protected readonly noDrop = () => false;
 
   protected readonly players = this.rosterService.players;
+  protected readonly hasTeam = this.rosterService.hasTeam;
+
+  // Titre du Charter : « RDT · Quad Guards » (code de la league puis nom de l'équipe), « Joueuses » sans équipe
+  protected readonly title = computed(() => {
+    const team = this.selection.selectedTeam();
+    if (!team) {
+      return 'Joueuses';
+    }
+    const shortCode = this.selection.leagues().find((league) => league.id === team.leagueId)?.shortCode;
+    return shortCode ? `${shortCode} · ${team.name}` : team.name;
+  });
+
+  // Panneau league / équipe, déplié depuis le titre. Sans équipe sélectionnée il reste affiché pour inviter à en choisir une,
+  // choisir une équipe le referme
+  protected readonly selectorOpen = signal(false);
+  protected readonly showSelector = computed(() => this.selectorOpen() || !this.hasTeam());
   protected readonly syncError = this.rosterService.syncError;
   protected readonly playerIds = computed(() => this.players().map((player) => player.playerId));
 

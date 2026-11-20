@@ -1,113 +1,171 @@
-<div class="flex h-full min-h-0 flex-col gap-2">
-  <div #wrapper class="@container relative min-h-0 flex-1">
-    <svg
-      [attr.viewBox]="viewBox"
-      class="h-full w-full"
-      role="img"
-      [attr.aria-label]="'Track ' + labels().win + ' / ' + labels().loss"
-      (click)="closePopover()"
-    >
-      <path [attr.d]="outerPath" fill="#151922" stroke="#262e3d" stroke-width="2" pointer-events="none" />
-      <path [attr.d]="innerPath" fill="#0b0d12" stroke="#262e3d" stroke-width="2" pointer-events="none" />
+<div #wrapper class="@container relative h-full min-h-0">
+  <svg
+    [attr.viewBox]="viewBox"
+    class="h-full w-full"
+    role="img"
+    [attr.aria-label]="'Track ' + labels().win + ' / ' + labels().loss + ' / ' + blockerLabel()"
+  >
+    <path [attr.d]="outerPath" fill="#151922" stroke="#262e3d" stroke-width="2" pointer-events="none" />
+    <path [attr.d]="innerPath" fill="#0b0d12" stroke="#262e3d" stroke-width="2" pointer-events="none" />
 
-      @for (zone of zones; track zone.id) {
-        <g [class.cursor-pointer]="enabled()" (click)="openPopover($event, zone)">
-          <path [attr.d]="zone.path" fill="transparent" stroke="#262e3d" stroke-width="1">
-            <title>{{ zoneTitle(zone) }}</title>
-          </path>
-          <path
-            [attr.d]="zone.path"
-            [attr.fill]="winFill(zone)"
-            [attr.fill-opacity]="winOpacity(zone)"
-            pointer-events="none"
-          />
-          <path
-            [attr.d]="zone.path"
-            [attr.fill]="lossFill(zone)"
-            [attr.fill-opacity]="lossOpacity(zone)"
-            pointer-events="none"
-          />
+    @for (zone of zones; track zone.id) {
+      <g [class.cursor-pointer]="enabled()" (click)="openPopover($event, zone)">
+        <path [attr.d]="zone.path" fill="transparent" stroke="#262e3d" stroke-width="1">
+          <title>{{ zoneTitle(zone) }}</title>
+        </path>
+        <path
+          [attr.d]="zone.path"
+          [attr.fill]="winFill(zone)"
+          [attr.fill-opacity]="winOpacity(zone)"
+          pointer-events="none"
+        />
+        <path
+          [attr.d]="zone.path"
+          [attr.fill]="lossFill(zone)"
+          [attr.fill-opacity]="lossOpacity(zone)"
+          pointer-events="none"
+        />
+        <text
+          [attr.x]="numberX(zone)"
+          [attr.y]="zone.center.y"
+          text-anchor="middle"
+          dominant-baseline="central"
+          font-size="16"
+          font-weight="700"
+          [attr.fill]="zoneNumberColor(zone)"
+          pointer-events="none"
+        >
+          {{ zone.number }}
+        </text>
+
+        <!-- Pastille orange : passages où la ligne de blockers a perdu la jammeuse adverse -->
+        @if (blockerCount(zone); as count) {
+          <circle [attr.cx]="badgeX(zone)" [attr.cy]="zone.center.y" [attr.r]="badgeRadius" fill="#fb923c" pointer-events="none" />
           <text
-            [attr.x]="zone.center.x"
+            [attr.x]="badgeX(zone)"
             [attr.y]="zone.center.y"
             text-anchor="middle"
             dominant-baseline="central"
-            font-size="16"
-            font-weight="700"
-            [attr.fill]="zoneNumberColor(zone)"
+            [attr.font-size]="badgeFontSize"
+            font-weight="800"
+            fill="#0b0d12"
             pointer-events="none"
           >
-            {{ zone.number }}
+            {{ count }}
           </text>
-        </g>
+        }
+      </g>
+    }
+
+    <path
+      [attr.d]="centerMarks"
+      fill="none"
+      stroke="#ffffff"
+      stroke-opacity="0.5"
+      stroke-width="1"
+      pointer-events="none"
+    />
+
+    <path
+      [attr.d]="sectorBoundaries"
+      fill="none"
+      stroke="#ffffff"
+      stroke-width="3"
+      stroke-linecap="round"
+      pointer-events="none"
+    />
+
+    <path
+      [attr.d]="lanePath"
+      fill="none"
+      stroke="#ffffff"
+      stroke-opacity="0.3"
+      stroke-dasharray="8 8"
+      pointer-events="none"
+    />
+  </svg>
+
+  <div class="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
+    <p class="text-center font-display text-[clamp(0.75rem,7cqw,1.5rem)] font-extrabold uppercase leading-tight tracking-wide text-white/90">
+      {{ label() }}
+    </p>
+  </div>
+
+  @if (wheel(); as w) {
+    <!-- Le reste du track s'estompe ; un clic sur une autre zone y déplace la roue -->
+    <div class="pointer-events-none absolute inset-0 rounded-sm bg-track-night/50"></div>
+
+    <!-- Roue d'action centrée sur le point cliqué : complète si elle tient, sinon en éventail vers le centre du track -->
+    <div
+      role="dialog"
+      [attr.aria-label]="'Action sur la zone ' + w.zoneNumber + ' ' + w.zoneSide"
+      class="absolute z-10"
+      [style.left.px]="w.left"
+      [style.top.px]="w.top"
+      [style.width.px]="wheelSize"
+      [style.height.px]="wheelSize"
+    >
+      <svg [attr.width]="wheelSize" [attr.height]="wheelSize" class="absolute inset-0 overflow-visible" aria-hidden="true">
+        @for (wedge of w.wedges; track wedge.key) {
+          <path
+            [attr.d]="wedge.path"
+            [attr.fill]="wedge.fill"
+            [attr.fill-opacity]="wedge.opacity"
+            class="cursor-pointer transition-[fill-opacity]"
+            (click)="pick(wedge.key)"
+            (mouseenter)="hovered.set(wedge.key)"
+            (mouseleave)="hovered.set(null)"
+          />
+        }
+      </svg>
+
+      @for (wedge of w.wedges; track wedge.key) {
+        <button
+          type="button"
+          class="absolute flex h-12 w-[76px] -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 font-display font-extrabold uppercase leading-none tracking-wide transition-colors focus-visible:rounded focus-visible:outline-2 focus-visible:outline-white"
+          [style.left.px]="wedge.labelX"
+          [style.top.px]="wedge.labelY"
+          [style.color]="wedge.textColor"
+          (click)="pick(wedge.key)"
+          (mouseenter)="hovered.set(wedge.key)"
+          (mouseleave)="hovered.set(null)"
+        >
+          @switch (wedge.key) {
+            @case ('win') {
+              <!-- Trois petites étoiles, celle du milieu un peu plus grande -->
+              <svg width="24" height="12" viewBox="0 0 24 12" fill="currentColor" aria-hidden="true">
+                <polygon transform="translate(4 7) scale(0.75)" points="0,-5 1.23,-1.7 4.76,-1.55 2,0.65 2.94,4.05 0,2.1 -2.94,4.05 -2,0.65 -4.76,-1.55 -1.23,-1.7" />
+                <polygon transform="translate(12 6) scale(1.1)" points="0,-5 1.23,-1.7 4.76,-1.55 2,0.65 2.94,4.05 0,2.1 -2.94,4.05 -2,0.65 -4.76,-1.55 -1.23,-1.7" />
+                <polygon transform="translate(20 7) scale(0.75)" points="0,-5 1.23,-1.7 4.76,-1.55 2,0.65 2.94,4.05 0,2.1 -2.94,4.05 -2,0.65 -4.76,-1.55 -1.23,-1.7" />
+              </svg>
+            }
+            @case ('loss') {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3h8l5 5v8l-5 5H8l-5-5V8z" />
+                <path d="M8 12h8" />
+              </svg>
+            }
+            @case ('line') {
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" />
+                <path d="M5 5l14 14" />
+              </svg>
+            }
+          }
+          <span class="text-[13px]">{{ wedge.label }}</span>
+          <span class="font-body text-[10px] font-bold tracking-normal opacity-80">× {{ wedge.count }}</span>
+        </button>
       }
 
-      <path
-        [attr.d]="centerMarks"
-        fill="none"
-        stroke="#ffffff"
-        stroke-opacity="0.5"
-        stroke-width="1"
-        pointer-events="none"
-      />
-
-      <path
-        [attr.d]="sectorBoundaries"
-        fill="none"
-        stroke="#ffffff"
-        stroke-width="3"
-        stroke-linecap="round"
-        pointer-events="none"
-      />
-
-      <path
-        [attr.d]="lanePath"
-        fill="none"
-        stroke="#ffffff"
-        stroke-opacity="0.3"
-        stroke-dasharray="8 8"
-        pointer-events="none"
-      />
-    </svg>
-
-    <div class="pointer-events-none absolute inset-0 flex items-center justify-center px-6">
-      <p class="text-center font-display text-[clamp(0.75rem,11cqw,1.5rem)] font-extrabold uppercase leading-tight tracking-wide text-white/90">
-        {{ label() }}
-      </p>
-    </div>
-
-    @if (popover(); as current) {
+      <!-- Centre : la zone ouverte -->
       <div
-        class="absolute z-10 flex -translate-x-1/2 -translate-y-full gap-2 rounded-sm border border-track-line bg-track-night p-2 shadow-xl"
-        [style.left.px]="current.x"
-        [style.top.px]="current.y - 8"
+        class="pointer-events-none absolute flex size-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border-2 border-neon bg-track-night"
+        [style.left.px]="wheelCenter"
+        [style.top.px]="wheelCenter"
       >
-        <button
-          type="button"
-          (click)="choose('win')"
-          class="rounded-sm border border-emerald-500 px-3 py-1 font-display text-xs font-bold uppercase tracking-wider text-emerald-300 transition hover:bg-emerald-500/20"
-        >
-          {{ labels().win }}
-        </button>
-        <button
-          type="button"
-          (click)="choose('loss')"
-          class="rounded-sm border border-hot px-3 py-1 font-display text-xs font-bold uppercase tracking-wider text-hot transition hover:bg-hot/20"
-        >
-          {{ labels().loss }}
-        </button>
+        <span class="font-display text-2xl font-extrabold leading-none">{{ w.zoneNumber }}</span>
+        <span class="text-[10px] font-semibold uppercase tracking-widest text-white/70">{{ w.zoneSide }}</span>
       </div>
-    }
-  </div>
-
-  <div class="flex flex-wrap gap-3 text-[10px] uppercase tracking-wider text-white/50">
-    <span class="flex items-center gap-2">
-      <span class="h-2 w-5 rounded-sm" style="background: linear-gradient(to right, rgb(220 252 231), rgb(22 101 52))"></span>
-      {{ labels().win }}
-    </span>
-    <span class="flex items-center gap-2">
-      <span class="h-2 w-5 rounded-sm" style="background: linear-gradient(to right, rgb(253 224 71), rgb(185 28 28))"></span>
-      {{ labels().loss }}
-    </span>
-  </div>
+    </div>
+  }
 </div>

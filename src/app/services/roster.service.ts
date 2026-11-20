@@ -1,8 +1,9 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 
 import { PlayerType } from '../models/player.model';
 import { RosterType } from '../models/roster.model';
 import { PlayerRepository } from './player.repository';
+import { TeamSelectionService } from './team-selection.service';
 
 // Lignes proposées au départ, vides : les joueuses viennent de la base, le placement reste en mémoire
 const DEFAULT_LINE_NAMES = ['Ligne 1', 'Ligne 2', 'Fatline'];
@@ -21,6 +22,7 @@ function messageOf(error: unknown): string {
 @Injectable({ providedIn: 'root' })
 export class RosterService {
   private readonly repository = inject(PlayerRepository);
+  private readonly selection = inject(TeamSelectionService);
   private readonly rosterState = signal<RosterType>(INITIAL_ROSTER);
 
   readonly roster = this.rosterState.asReadonly();
@@ -43,14 +45,34 @@ export class RosterService {
     return [...blockers, ...jammers];
   });
 
+  // Vrai quand une équipe est sélectionnée : sans équipe, pas de joueuses et pas d'écriture
+  readonly hasTeam = computed(() => this.selection.selectedTeamId() !== null);
+
   constructor() {
-    void this.loadPlayers();
+    // Changer d'équipe repart d'un écran vide : lignes et zone Jammers vidées, joueuses de la nouvelle équipe chargées
+    effect(() => {
+      this.selection.selectedTeamId();
+      untracked(() => {
+        this.rosterState.set(INITIAL_ROSTER);
+        void this.loadPlayers();
+      });
+    });
   }
 
-  // Charge les joueuses depuis la base ; le placement dans les lignes et la zone Jammers est conservé
+  // Charge les joueuses de l'équipe sélectionnée ; le placement dans les lignes et la zone Jammers est conservé
   async loadPlayers(): Promise<void> {
+    const teamId = this.selection.selectedTeamId();
+    if (teamId === null) {
+      this.rosterState.update((roster) => ({ ...roster, blockers: [], jammers: [] }));
+      this.syncError.set(null);
+      return;
+    }
+
     try {
-      const players = await this.repository.list();
+      const players = await this.repository.list(teamId);
+      if (this.selection.selectedTeamId() !== teamId) {
+        return; // L'équipe a changé pendant le chargement : cette réponse est périmée
+      }
       this.rosterState.update((roster) => ({
         ...roster,
         blockers: players.filter((player) => player.position === 'B'),
@@ -64,6 +86,11 @@ export class RosterService {
 
   // Ajoute une joueuse ou remplace celle qui a le même playerId (son poste et son numéro peuvent changer)
   savePlayer(player: PlayerType, previousPlayerId: string = player.playerId): void {
+    const teamId = this.selection.selectedTeamId();
+    if (teamId === null) {
+      return;
+    }
+
     this.rosterState.update((roster) => {
       const base = withoutPlayer(withoutPlayer(roster, previousPlayerId), player.playerId);
       const renamed =
@@ -75,15 +102,20 @@ export class RosterService {
         : withoutJammerFromZone(updated, player.playerId);
     });
 
-    void this.persist(() => this.repository.save(player, previousPlayerId));
+    void this.persist(() => this.repository.save(player, previousPlayerId, teamId));
   }
 
   removePlayer(playerId: string): void {
+    const teamId = this.selection.selectedTeamId();
+    if (teamId === null) {
+      return;
+    }
+
     this.rosterState.update((roster) =>
       withoutJammerFromZone(withoutBlockerFromLines(withoutPlayer(roster, playerId), playerId), playerId),
     );
 
-    void this.persist(() => this.repository.remove(playerId));
+    void this.persist(() => this.repository.remove(playerId, teamId));
   }
 
   // Une blocker peut rejoindre plusieurs lignes, sans quitter les autres
