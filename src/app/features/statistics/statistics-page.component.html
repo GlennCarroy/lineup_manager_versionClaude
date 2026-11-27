@@ -11,10 +11,12 @@
     </a>
   </header>
 
-  <div class="mb-10 grid grid-cols-1 gap-6 md:grid-cols-[2fr_1fr]">
-    <app-jammer-stats-zone />
+  <div class="mb-6 grid grid-cols-1 gap-6 md:grid-cols-[2fr_1fr]">
+    <app-track-zone selectable />
     <app-stats-zone class="block" />
   </div>
+
+  <app-jammer-stats-zone class="mb-10 block" />
 
   <h2 class="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-ice">
     Blockers <span class="text-white/40">({{ blockers().length }})</span>

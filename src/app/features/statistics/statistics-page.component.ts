@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { MAX_PENALTIES } from '../../models/penalty.model';
 import { PlayerType } from '../../models/player.model';
 import { StatsZoneComponent } from '../game/stats-zone/stats-zone.component';
+import { TrackZoneComponent } from '../game/track-zone/track-zone.component';
 import { JammerStatsZoneComponent } from './jammer-stats-zone/jammer-stats-zone.component';
 import { PlayerCardComponent } from '../../shared/player-card/player-card.component';
 import { GameService } from '../../services/game.service';
@@ -14,12 +15,12 @@ function byPlayerId(a: PlayerType, b: PlayerType): number {
 }
 
 @Component({
-  selector: 'app-match-page',
-  imports: [RouterLink, PlayerCardComponent, StatsZoneComponent, JammerStatsZoneComponent],
-  templateUrl: './match-page.component.html',
+  selector: 'app-statistics-page',
+  imports: [RouterLink, PlayerCardComponent, StatsZoneComponent, TrackZoneComponent, JammerStatsZoneComponent],
+  templateUrl: './statistics-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MatchPageComponent {
+export class StatisticsPageComponent {
   private readonly rosterService = inject(RosterService);
   private readonly gameService = inject(GameService);
 

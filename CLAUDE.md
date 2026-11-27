@@ -13,7 +13,7 @@ Application de gestion de lineup et de suivi de match pour le roller derby, dest
 - **`/roster`** : Ligne 1, Ligne 2, Fatline et zone Jammers, alimentées par glisser depuis le Charter. Le compteur compte les blockers présentes dans au moins une ligne, plus les jammers déposées.
 - **`/game`** : Track, Stats (jams, points, pénalités, lead, lead par ligne) et Jams (ligne, jammeuse, lead, points +4 / −1, pénalités). Menu ⋮ : « Synchroniser la base » (sans action) et « Réinitialiser le match ».
   - Track : un seul track SVG (`track-geometry.ts`, en mm d'après le schéma : 20 secteurs, 40 zones). Un clic sur une zone ouvre un éventail d'actions (`action-wheel.ts`) tourné vers le centre du track : « Points ! » et « Kicked out » pour la jammeuse, « Def. lost » (orange) quand la ligne de blockers a perdu la jammeuse adverse, compté en pastille orange dans la zone. Clic sur un secteur = enregistrer et fermer ; clic ailleurs ou Échap = fermer.
-- **`/game/match`** : un clic sur la carte d'une joueuse ajoute une pénalité à son dernier jam. 7 pénalités maximum ; carte orange à 4, rouge à 6, désactivée à 7.
+- **`/game/statistics`** : un clic sur la carte d'une joueuse ajoute une pénalité à son dernier jam. 7 pénalités maximum ; carte orange à 4, rouge à 6, désactivée à 7. Le même composant Track (`selectable`, lecture seule) y propose un select : une jammeuse (zones vert / jaune → rouge) ou une ligne (pastilles orange), déduit des jams du match.
 - **Charter** : drawer (feuille en bas sur mobile). Filtres B, J, P, O exclusifs ; création, édition, suppression. Le titre (« RDT · Quad Guards » + compteur) déplie le choix de league et d'équipe ; le panneau reste ouvert tant qu'aucune équipe n'est choisie.
 
 ## Modèle et services
