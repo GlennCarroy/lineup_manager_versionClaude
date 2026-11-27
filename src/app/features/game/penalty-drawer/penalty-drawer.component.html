@@ -27,53 +27,15 @@
 
     <div class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-6 py-4">
       @for (player of players(); track player.playerId) {
-        @let classes = tone(player.playerId);
-        @let inMatch = countInMatch(player.playerId);
-        <div class="flex min-h-[72px] shrink-0 items-stretch overflow-hidden rounded-sm border bg-track-night" [class]="classes.row">
-          <span
-            class="flex w-16 shrink-0 items-center justify-center font-display text-[32px] font-extrabold"
-            [class]="classes.number"
-          >
-            {{ player.playerId }}
-          </span>
-
-          <div class="flex min-w-0 flex-1 flex-col justify-center gap-2 px-3.5 py-2.5">
-            <div class="flex items-baseline gap-2">
-              <span class="truncate font-display text-[23px] font-bold uppercase leading-none">{{ player.derbyName }}</span>
-              <span class="shrink-0 text-xs uppercase tracking-wider text-white/70">{{ role(player) }}</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <span class="flex flex-1 gap-[3px]" aria-hidden="true">
-                @for (segment of segments; track segment) {
-                  <span class="h-2 flex-1 rounded-[1px]" [class]="segment < inMatch ? classes.segment : 'bg-track-line'"></span>
-                }
-              </span>
-              <span class="font-display text-xl font-extrabold" [class]="classes.count">{{ inMatch }}/{{ maxPenalties }}</span>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 pr-2.5">
-            <button
-              type="button"
-              (click)="penaltyRemoved.emit(player.playerId)"
-              [disabled]="countInJam(player.playerId) === 0"
-              [attr.aria-label]="'Retirer une pénalité à ' + player.derbyName"
-              class="size-12 rounded-sm border border-track-line text-2xl text-white transition hover:border-white/50 disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              −
-            </button>
-            <button
-              type="button"
-              (click)="penaltyAdded.emit(player.playerId)"
-              [disabled]="inMatch >= maxPenalties"
-              [attr.aria-label]="'Ajouter une pénalité à ' + player.derbyName"
-              class="h-12 w-14 rounded-sm font-display text-[28px] font-extrabold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-30"
-              [class]="classes.plus"
-            >
-              +
-            </button>
-          </div>
-        </div>
+        <!-- − ne retire qu'une pénalité de ce jam -->
+        <app-penalty-row
+          class="shrink-0"
+          [player]="player"
+          [count]="countInMatch(player.playerId)"
+          [canRemove]="countInJam(player.playerId) > 0"
+          (added)="penaltyAdded.emit(player.playerId)"
+          (removed)="penaltyRemoved.emit(player.playerId)"
+        />
       } @empty {
         <p class="py-8 text-center text-sm text-white/50">Aucune joueuse à pénaliser pour cette ligne.</p>
       }

@@ -1,0 +1,49 @@
+<div class="flex min-h-[72px] items-stretch overflow-hidden rounded-sm border bg-track-night" [class]="tone().row">
+  <span class="flex w-16 shrink-0 items-center justify-center font-display text-[32px] font-extrabold" [class]="tone().number">
+    {{ player().playerId }}
+  </span>
+
+  <div class="flex min-w-0 flex-1 flex-col justify-center gap-2 px-3.5 py-2.5">
+    <div class="flex min-w-0 items-center gap-2">
+      <span class="truncate font-display text-[23px] font-bold uppercase leading-none">{{ player().derbyName }}</span>
+      @if (specializationLabel(); as label) {
+        <span class="shrink-0 rounded-sm bg-hot px-2 py-0.5 font-display text-xs font-bold uppercase tracking-wider text-white">
+          {{ label }}
+        </span>
+      } @else {
+        <span class="shrink-0 text-xs uppercase tracking-wider text-white/70">{{ positionLabel() }}</span>
+      }
+    </div>
+    <div class="flex items-center gap-2.5">
+      <span class="flex flex-1 gap-[3px]" aria-hidden="true">
+        @for (segment of segments; track segment) {
+          <span class="h-2 flex-1 rounded-[1px]" [class]="segment < count() ? tone().segment : 'bg-track-line'"></span>
+        }
+      </span>
+      <span class="font-display text-xl font-extrabold" [class]="tone().count">{{ count() }}/{{ maxPenalties }}</span>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2 pr-2.5">
+    <button
+      type="button"
+      (click)="removed.emit()"
+      [disabled]="!canRemove()"
+      [attr.aria-label]="'Retirer une pénalité à ' + player().derbyName"
+      class="size-12 rounded-sm border border-track-line text-2xl text-white transition hover:border-white/50 disabled:cursor-not-allowed disabled:opacity-30"
+    >
+      −
+    </button>
+    <button
+      type="button"
+      (click)="added.emit()"
+      [disabled]="addDisabled()"
+      [attr.aria-label]="'Ajouter une pénalité à ' + player().derbyName"
+      [attr.title]="addHint()"
+      class="h-12 w-14 rounded-sm font-display text-[28px] font-extrabold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-30"
+      [class]="tone().plus"
+    >
+      +
+    </button>
+  </div>
+</div>

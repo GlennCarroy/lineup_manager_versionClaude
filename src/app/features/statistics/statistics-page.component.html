@@ -21,32 +21,18 @@
   <h2 class="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-ice">
     Blockers <span class="text-white/40">({{ blockers().length }})</span>
   </h2>
-  <div class="mb-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="mb-10 grid grid-cols-1 gap-2.5 lg:grid-cols-2">
     @for (player of blockers(); track player.playerId) {
-      <div>
-        <button
-          type="button"
-          (click)="penalize(player)"
-          [disabled]="cardHint(player.playerId) !== null"
-          [attr.title]="cardHint(player.playerId)"
-          class="block w-full text-left disabled:cursor-not-allowed"
-        >
-          <app-player-card [player]="player" [penalties]="penaltyCount(player.playerId)" />
-        </button>
-
-        @if (penaltyCount(player.playerId) > 0) {
-          <div class="mt-1 flex justify-end">
-            <button
-              type="button"
-              (click)="removeLastPenalty(player)"
-              aria-label="Retirer une pénalité"
-              class="rounded-sm border border-track-line px-4 py-2.5 font-display text-sm font-bold text-white/70 transition hover:text-white"
-            >
-              −1
-            </button>
-          </div>
-        }
-      </div>
+      <!-- + ajoute une pénalité au dernier jam de la joueuse, − retire sa dernière pénalité du match -->
+      <app-penalty-row
+        [player]="player"
+        [count]="penaltyCount(player.playerId)"
+        [canRemove]="penaltyCount(player.playerId) > 0"
+        [canAdd]="cardHint(player.playerId) === null"
+        [addHint]="cardHint(player.playerId)"
+        (added)="penalize(player)"
+        (removed)="removeLastPenalty(player)"
+      />
     } @empty {
       <p class="text-white/50">Aucune blocker placée dans une ligne.</p>
     }
@@ -55,35 +41,20 @@
   <h2 class="mb-4 font-display text-2xl font-bold uppercase tracking-wide text-neon">
     Jammers <span class="text-white/40">({{ jammers().length }})</span>
   </h2>
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="grid grid-cols-1 gap-2.5 lg:grid-cols-2">
     @for (player of jammers(); track player.playerId) {
-      <div>
-        <button
-          type="button"
-          (click)="penalize(player)"
-          [disabled]="cardHint(player.playerId) !== null"
-          [attr.title]="cardHint(player.playerId)"
-          class="block w-full text-left disabled:cursor-not-allowed"
-        >
-          <app-player-card [player]="player" [penalties]="penaltyCount(player.playerId)" />
-        </button>
-
-        @if (penaltyCount(player.playerId) > 0) {
-          <div class="mt-1 flex justify-end">
-            <button
-              type="button"
-              (click)="removeLastPenalty(player)"
-              aria-label="Retirer une pénalité"
-              class="rounded-sm border border-track-line px-4 py-2.5 font-display text-sm font-bold text-white/70 transition hover:text-white"
-            >
-              −1
-            </button>
-          </div>
-        }
-      </div>
+      <!-- + ajoute une pénalité au dernier jam de la joueuse, − retire sa dernière pénalité du match -->
+      <app-penalty-row
+        [player]="player"
+        [count]="penaltyCount(player.playerId)"
+        [canRemove]="penaltyCount(player.playerId) > 0"
+        [canAdd]="cardHint(player.playerId) === null"
+        [addHint]="cardHint(player.playerId)"
+        (added)="penalize(player)"
+        (removed)="removeLastPenalty(player)"
+      />
     } @empty {
       <p class="text-white/50">Aucune jammer dans la zone Jammers.</p>
     }
   </div>
-
 </section>

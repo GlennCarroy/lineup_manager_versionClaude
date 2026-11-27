@@ -6,7 +6,7 @@ import { PlayerType } from '../../models/player.model';
 import { StatsZoneComponent } from '../game/stats-zone/stats-zone.component';
 import { TrackZoneComponent } from '../game/track-zone/track-zone.component';
 import { JammerStatsZoneComponent } from './jammer-stats-zone/jammer-stats-zone.component';
-import { PlayerCardComponent } from '../../shared/player-card/player-card.component';
+import { PenaltyRowComponent } from '../../shared/penalty-row/penalty-row.component';
 import { GameService } from '../../services/game.service';
 import { RosterService } from '../../services/roster.service';
 
@@ -16,7 +16,7 @@ function byPlayerId(a: PlayerType, b: PlayerType): number {
 
 @Component({
   selector: 'app-statistics-page',
-  imports: [RouterLink, PlayerCardComponent, StatsZoneComponent, TrackZoneComponent, JammerStatsZoneComponent],
+  imports: [RouterLink, PenaltyRowComponent, StatsZoneComponent, TrackZoneComponent, JammerStatsZoneComponent],
   templateUrl: './statistics-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -55,7 +55,7 @@ export class StatisticsPageComponent {
     return lastJam;
   }
 
-  // Raison pour laquelle la card ne peut pas recevoir de pénalité, ou null si elle le peut
+  // Raison pour laquelle la joueuse ne peut pas recevoir de pénalité, ou null si elle le peut
   protected cardHint(playerId: string): string | null {
     if (this.penaltyCount(playerId) >= MAX_PENALTIES) {
       return 'Nombre maximum de pénalités atteint';
@@ -66,7 +66,7 @@ export class StatisticsPageComponent {
     return null;
   }
 
-  // Chaque clic sur la card ajoute une pénalité au dernier jam de la joueuse
+  // Chaque appui sur + ajoute une pénalité au dernier jam de la joueuse
   protected penalize(player: PlayerType): void {
     const jamNumber = this.lastJamNumber(player.playerId);
     if (jamNumber !== null) {
