@@ -2,14 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 
 import { GameService } from '../../../services/game.service';
 import { RosterService } from '../../../services/roster.service';
+import { lineLeadRates, percentage } from '../../../shared/match-stats';
 import { performanceClass } from '../../../shared/performance-color';
-
-// Lignes absentes des statistiques de lead par ligne
-const EXCLUDED_LINES = ['Fatline'];
-
-function percentage(part: number, total: number): number {
-  return total === 0 ? 0 : Math.round((part / total) * 100);
-}
 
 @Component({
   selector: 'app-stats-zone',
@@ -32,15 +26,7 @@ export class StatsZoneComponent {
     percentage(this.gameService.leadCount(), this.jamCount()),
   );
 
-  protected readonly lineLeadRates = computed(() => {
-    const jams = this.gameService.jams();
-    return this.rosterService
-      .lines()
-      .filter((line) => !EXCLUDED_LINES.includes(line.name))
-      .map((line) => {
-        const lineJams = jams.filter((jam) => jam.lineName === line.name);
-        const leads = lineJams.filter((jam) => jam.lead).length;
-        return { name: line.name, percentage: percentage(leads, lineJams.length) };
-      });
-  });
+  protected readonly lineLeadRates = computed(() =>
+    lineLeadRates(this.gameService.jams(), this.rosterService.lines()),
+  );
 }

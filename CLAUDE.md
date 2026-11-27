@@ -11,7 +11,7 @@ Application de gestion de lineup et de suivi de match pour le roller derby, dest
 ## Pages
 
 - **`/roster`** : Ligne 1, Ligne 2, Fatline et zone Jammers, alimentées par glisser depuis le Charter. Le compteur compte les blockers présentes dans au moins une ligne, plus les jammers déposées.
-- **`/game`** : Track, Stats (jams, points, pénalités, lead, lead par ligne) et Jams (ligne, jammeuse, lead, points +4 / −1, pénalités). Menu ⋮ : « Synchroniser la base » (sans action) et « Réinitialiser le match ».
+- **`/game`** : grille 2/3 – 1/3 à partir de `md`. À gauche : tuiles (jams, points, pénalités, lead), Track, « Lead par ligne », « Stat. jammer » (résumé de la page Statistiques). À droite : Jams (ligne, jammeuse, champ `##`, lead, points +4 / −1, « Gérer » ouvre le volet des pénalités en lignes : barre de 7 segments, boutons − / +, bouton + gris puis orange à 4 et rouge à 6). La colonne Jams s'adapte à sa largeur par container queries (`@xs`). Menu ⋮ : « Synchroniser la base » (sans action) et « Réinitialiser le match ».
   - Track : un seul track SVG (`track-geometry.ts`, en mm d'après le schéma : 20 secteurs, 40 zones). Un clic sur une zone ouvre un éventail d'actions (`action-wheel.ts`) tourné vers le centre du track : « Points ! » et « Kicked out » pour la jammeuse, « Def. lost » (orange) quand la ligne de blockers a perdu la jammeuse adverse, compté en pastille orange dans la zone. Clic sur un secteur = enregistrer et fermer ; clic ailleurs ou Échap = fermer.
 - **`/game/statistics`** : un clic sur la carte d'une joueuse ajoute une pénalité à son dernier jam. 7 pénalités maximum ; carte orange à 4, rouge à 6, désactivée à 7. Le même composant Track (`selectable`, lecture seule) y propose un select : une jammeuse (zones vert / jaune → rouge) ou une ligne (pastilles orange), déduit des jams du match.
 - **Charter** : drawer (feuille en bas sur mobile). Filtres B, J, P, O exclusifs ; création, édition, suppression. Le titre (« RDT · Quad Guards » + compteur) déplie le choix de league et d'équipe ; le panneau reste ouvert tant qu'aucune équipe n'est choisie.
@@ -20,7 +20,7 @@ Application de gestion de lineup et de suivi de match pour le roller derby, dest
 
 - `PlayerType` : `playerId`, `derbyName`, `surname`, `position` (`B` | `J`), `specialization?` (`P` | `O`), `rotation`.
 - `RosterType` : `blockers`, `jammers`, `lines` (`{ name, blockerIds }`), `placedJammerIds`. Une blocker peut être dans plusieurs lignes ; une jammer n'est jamais dans une ligne, seulement dans la zone Jammers.
-- `JamType` : `jamNumber`, `jammer`, `lineName`, `points`, `lead`, `penalties` (une entrée par pénalité), `passages` (jammeuse) et `blockerPassages` (ligne), en `TrackPassage { zoneId, outcome: 'win' | 'loss' }`.
+- `JamType` : `jamNumber`, `jammer`, `lineName`, `note` (champ `##` : deux chiffres au plus, vide sinon), `points`, `lead`, `penalties` (une entrée par pénalité), `passages` (jammeuse) et `blockerPassages` (ligne), en `TrackPassage { zoneId, outcome: 'win' | 'loss' }`.
 - `TeamSelectionService` : league et équipe choisies (signals), mémorisées dans `localStorage`.
 - `RosterService` : un `effect` sur l'équipe choisie vide les lignes et la zone Jammers puis recharge les joueuses. Mises à jour optimistes : état local d'abord, puis base ; en cas d'erreur, rechargement et message `syncError` dans le Charter.
 - `GameService` : jams, points, pénalités, passages. Changer d'équipe ne réinitialise pas les jams.

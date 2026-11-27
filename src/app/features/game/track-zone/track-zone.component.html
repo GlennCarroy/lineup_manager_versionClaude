@@ -1,61 +1,61 @@
 <!--
-  À partir de md, la carte est posée en absolu sur l'élément hôte : elle prend la hauteur de la ligne de la grille,
-  donnée par la colonne Stats, sans jamais l'agrandir. En une colonne (mobile), elle garde une hauteur fixe.
-  Titre et légende sont dans une colonne à gauche, le track occupe le reste sans qu'ils se chevauchent.
+  À partir de md, la carte est posée en absolu sur l'élément hôte : elle prend la hauteur que lui donne la page
+  (reste de la colonne sur Game, ligne de la grille sur Statistiques), sans jamais l'agrandir. En une colonne
+  (mobile), elle garde une hauteur fixe. Titre et légende en tête, le track occupe le reste.
 -->
 <section
-  class="flex h-[33vh] min-h-48 gap-3 rounded-sm border border-track-line bg-track-panel p-4 md:absolute md:inset-0 md:h-auto md:min-h-0"
+  class="flex h-[40vh] min-h-56 flex-col gap-1.5 rounded-sm border border-track-line bg-track-panel px-4 pb-2.5 pt-3 md:absolute md:inset-0 md:h-auto md:min-h-0"
 >
-  <div class="flex shrink-0 flex-col justify-between gap-3">
-    <header class="flex flex-col gap-1">
-      <h2 class="font-display text-2xl font-bold uppercase leading-none tracking-wide" [class.sr-only]="selectable()">Track</h2>
-      @if (selectable()) {
-        <select
-          aria-label="Jammeuse ou ligne affichée sur le track"
-          [disabled]="options().length === 0"
-          [value]="selection()?.value ?? ''"
-          (change)="choose($event)"
-          class="min-h-11 w-28 rounded-sm border border-track-line bg-track-night px-1.5 font-display text-xs font-bold uppercase tracking-wider text-white/80 transition hover:border-neon focus-visible:outline-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          @if (jammerOptions().length > 0) {
-            <optgroup label="Jammeureuses">
-              @for (option of jammerOptions(); track option.value) {
-                <option [value]="option.value" [selected]="option.value === selection()?.value">{{ option.label }}</option>
-              }
-            </optgroup>
-          }
-          @if (lineOptions().length > 0) {
-            <optgroup label="Lignes">
-              @for (option of lineOptions(); track option.value) {
-                <option [value]="option.value" [selected]="option.value === selection()?.value">{{ option.label }}</option>
-              }
-            </optgroup>
-          }
-        </select>
-      } @else if (activeJam(); as jam) {
-        <p class="font-display text-sm font-bold uppercase tracking-wider text-white/70">Jam {{ jam.jamNumber }}</p>
-      }
-    </header>
+  <header class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1">
+    <h2 class="font-display text-[26px] font-bold uppercase leading-none" [class.sr-only]="selectable()">Track</h2>
+    @if (selectable()) {
+      <select
+        aria-label="Jammeuse ou ligne affichée sur le track"
+        [disabled]="options().length === 0"
+        [value]="selection()?.value ?? ''"
+        (change)="choose($event)"
+        class="min-h-11 w-40 rounded-sm border border-track-line bg-track-night px-1.5 font-display text-xs font-bold uppercase tracking-wider text-white/80 transition hover:border-neon focus-visible:outline-2 focus-visible:outline-neon disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        @if (jammerOptions().length > 0) {
+          <optgroup label="Jammeureuses">
+            @for (option of jammerOptions(); track option.value) {
+              <option [value]="option.value" [selected]="option.value === selection()?.value">{{ option.label }}</option>
+            }
+          </optgroup>
+        }
+        @if (lineOptions().length > 0) {
+          <optgroup label="Lignes">
+            @for (option of lineOptions(); track option.value) {
+              <option [value]="option.value" [selected]="option.value === selection()?.value">{{ option.label }}</option>
+            }
+          </optgroup>
+        }
+      </select>
+    } @else if (activeJam(); as jam) {
+      <span class="rounded-sm bg-neon px-2.5 py-0.5 font-display text-[15px] font-bold uppercase tracking-[0.12em] text-track-night">
+        Jam {{ jam.jamNumber }}
+      </span>
+    }
 
-    <ul class="flex flex-col gap-1 text-[10px] uppercase tracking-wider text-white/60">
+    <ul class="ml-auto flex flex-wrap gap-x-3.5 gap-y-1 text-xs uppercase tracking-wider text-white/80">
       @if (showJammerLegend()) {
-        <li class="flex items-center gap-2">
-          <span class="h-2 w-5 rounded-sm" style="background: linear-gradient(to right, rgb(220 252 231), rgb(22 101 52))"></span>
+        <li class="flex items-center gap-1.5">
+          <span class="h-2 w-3.5" style="background: linear-gradient(to right, rgb(220 252 231), rgb(22 101 52))"></span>
           {{ jammerLabels.win }}
         </li>
-        <li class="flex items-center gap-2">
-          <span class="h-2 w-5 rounded-sm" style="background: linear-gradient(to right, rgb(253 224 71), rgb(185 28 28))"></span>
+        <li class="flex items-center gap-1.5">
+          <span class="h-2 w-3.5" style="background: linear-gradient(to right, rgb(253 224 71), rgb(185 28 28))"></span>
           {{ jammerLabels.loss }}
         </li>
       }
       @if (showBlockerLegend()) {
-        <li class="flex items-center gap-2">
-          <span class="flex w-5 justify-center"><span class="size-2.5 rounded-full bg-orange-400"></span></span>
+        <li class="flex items-center gap-1.5">
+          <span class="size-2.5 rounded-full bg-orange-400"></span>
           {{ blockerLabel }}
         </li>
       }
     </ul>
-  </div>
+  </header>
 
   <app-track-field
     class="block min-h-0 min-w-0 flex-1"

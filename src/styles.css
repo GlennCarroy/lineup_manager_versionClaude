@@ -10,6 +10,9 @@
   --color-neon: #c6ff00;
   --color-hot: #ff3b4a;
   --color-ice: #3ec8ff;
+  --color-warn: #ff9f1c;
+  --color-track-steel: #3a4356;
+  --color-track-muted: #6b7385;
 }
 
 /* Animation de sortie d'une blocker retirée d'une ligne */

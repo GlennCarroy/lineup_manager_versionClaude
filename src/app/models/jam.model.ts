@@ -8,6 +8,7 @@ export type JamType = {
   jamNumber: number;
   jammer: string; // playerId de la jammeuse
   lineName: string;
+  note: string; // valeur numérique saisie à la création du jam (« ## », deux chiffres au plus), vide sinon
   points: number;
   lead: boolean; // la jammeuse de ce jam est lead jammer
   penalties: string[]; // playerId, une entrée par pénalité (une même joueuse peut en avoir plusieurs)

@@ -43,10 +43,10 @@ export class GameService {
     return this.jamsState().reduce((sum, jam) => sum + jam.penalties.filter((id) => id === playerId).length, 0);
   }
 
-  addJam(lineName: string, jammer: string): void {
+  addJam(lineName: string, jammer: string, note = ''): void {
     this.jamsState.update((jams) => [
       ...jams,
-      { jamNumber: jams.length + 1, jammer, lineName, points: 0, penalties: [], lead: false, passages: [], blockerPassages: [] },
+      { jamNumber: jams.length + 1, jammer, lineName, note, points: 0, penalties: [], lead: false, passages: [], blockerPassages: [] },
     ]);
   }
 

@@ -13,7 +13,7 @@ import { MemberDragEnd } from '../line-card/line-card.component';
 export class JammerZoneComponent {
   readonly players = input.required<PlayerType[]>();
   // Nombre d'emplacements libres affichés quand la zone est vide ; la zone accepte davantage de jammers
-  readonly minSlots = input(3);
+  readonly minSlots = input(4);
 
   readonly playerDropped = output<PlayerType>();
   readonly memberDragEnded = output<MemberDragEnd>();

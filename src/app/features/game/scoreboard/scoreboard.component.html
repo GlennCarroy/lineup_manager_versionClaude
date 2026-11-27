@@ -1,0 +1,20 @@
+<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+  <div class="rounded-sm border border-track-line bg-track-panel px-3.5 py-2.5">
+    <p class="font-display text-[13px] font-bold uppercase tracking-[0.2em] text-white/70">Jams</p>
+    <p class="font-display text-[44px] font-extrabold leading-none">{{ jamCount() }}</p>
+  </div>
+  <div class="rounded-sm border border-track-line bg-track-panel px-3.5 py-2.5">
+    <p class="font-display text-[13px] font-bold uppercase tracking-[0.2em] text-white/70">Points</p>
+    <p class="font-display text-[44px] font-extrabold leading-none text-neon">{{ totalPoints() }}</p>
+  </div>
+  <div class="rounded-sm border border-track-line bg-track-panel px-3.5 py-2.5">
+    <p class="font-display text-[13px] font-bold uppercase tracking-[0.2em] text-white/70">Pénalités</p>
+    <p class="font-display text-[44px] font-extrabold leading-none text-hot">{{ totalPenalties() }}</p>
+  </div>
+  <div class="rounded-sm border border-track-line bg-track-panel px-3.5 py-2.5">
+    <p class="font-display text-[13px] font-bold uppercase tracking-[0.2em] text-white/70">Lead</p>
+    <p class="font-display text-[44px] font-extrabold leading-none text-ice">
+      {{ leadPercentage() }}<span class="text-[26px]">%</span>
+    </p>
+  </div>
+</div>

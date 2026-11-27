@@ -3,14 +3,12 @@
   cdkDropListSortingDisabled
   [cdkDropListEnterPredicate]="canEnter"
   (cdkDropListDropped)="onDrop($event)"
-  class="flex flex-col rounded-sm border border-track-line bg-track-panel p-4"
+  class="flex flex-col gap-3 rounded-sm border border-l-4 border-track-line border-l-ice bg-track-panel p-4 sm:flex-row sm:items-center sm:gap-5"
 >
-  <header class="mb-4 flex items-center justify-between">
-    <h2 class="font-display text-2xl font-bold uppercase tracking-wide">Jammers</h2>
-    <span class="font-display text-lg font-bold text-white/50">{{ players().length }}</span>
-  </header>
+  <h2 class="shrink-0 font-display text-3xl font-bold uppercase leading-none text-ice sm:w-40">Jammers</h2>
 
-  <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+  <!-- Quatre colonnes en pleine largeur, moins quand le Charter réduit la page -->
+  <div class="grid min-w-0 flex-1 grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-2">
     @for (player of players(); track player.playerId) {
       <div
         cdkDrag
@@ -18,10 +16,12 @@
         [cdkDragStartDelay]="{ touch: 250, mouse: 0 }"
         (cdkDragEnded)="onMemberDragEnded(player, $event)"
         animate.leave="row-leave"
-        class="flex cursor-grab items-center gap-3 rounded-sm border border-track-line bg-track-night px-3 py-2 active:cursor-grabbing"
+        class="flex cursor-grab items-stretch gap-3 overflow-hidden rounded-sm border border-track-line bg-track-night active:cursor-grabbing"
       >
-        <span class="w-10 font-display text-xl font-extrabold leading-none text-white/90">{{ player.playerId }}</span>
-        <span class="truncate font-display text-lg font-bold uppercase leading-tight">{{ player.derbyName }}</span>
+        <span class="flex w-11 shrink-0 items-center justify-center bg-ice font-display text-xl font-extrabold leading-none text-track-night">
+          {{ player.playerId }}
+        </span>
+        <span class="truncate py-2 pr-3 font-display text-lg font-bold uppercase leading-tight">{{ player.derbyName }}</span>
       </div>
     }
 

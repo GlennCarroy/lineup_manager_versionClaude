@@ -26,6 +26,8 @@ export class JamsZoneComponent {
 
   protected readonly selectedLineName = signal<string | null>(null);
   protected readonly selectedJammerId = signal<string | null>(null);
+  // Champ « ## » : chiffres uniquement, deux au plus
+  protected readonly note = signal('');
   protected readonly canAdd = computed(
     () => this.selectedLineName() !== null && this.selectedJammerId() !== null,
   );
@@ -48,13 +50,22 @@ export class JamsZoneComponent {
     this.selectedJammerId.set((event.target as HTMLSelectElement).value || null);
   }
 
+  // Retire tout ce qui n'est pas un chiffre, y compris un collage
+  protected updateNote(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '').slice(0, 2);
+    input.value = digits;
+    this.note.set(digits);
+  }
+
   protected addJam(): void {
     const lineName = this.selectedLineName();
     const jammerId = this.selectedJammerId();
     if (lineName === null || jammerId === null) {
       return;
     }
-    this.gameService.addJam(lineName, jammerId);
+    this.gameService.addJam(lineName, jammerId, this.note());
+    this.note.set('');
   }
 
   protected toggleLead(jamNumber: number): void {
@@ -96,8 +107,7 @@ export class JamsZoneComponent {
       .filter((player): player is PlayerType => player !== undefined);
   }
 
-  protected jammerLabel(playerId: string): string {
-    const jammer = this.rosterService.players().find((player) => player.playerId === playerId);
-    return jammer ? `${jammer.playerId} · ${jammer.derbyName}` : playerId;
+  protected jammerName(playerId: string): string {
+    return this.rosterService.players().find((player) => player.playerId === playerId)?.derbyName ?? playerId;
   }
 }

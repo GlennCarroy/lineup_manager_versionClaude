@@ -1,0 +1,21 @@
+<section class="flex flex-col gap-2 rounded-sm border border-track-line bg-track-panel px-4 py-2.5 sm:flex-row sm:items-center sm:gap-5">
+  <h2 class="shrink-0 font-display text-[13px] font-bold uppercase leading-tight tracking-[0.2em] text-white/70 sm:w-[4.5rem]">
+    Lead par ligne
+  </h2>
+
+  <div class="grid flex-1 grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-x-5 gap-y-2">
+    @for (line of lines(); track line.name) {
+      <div class="min-w-0">
+        <div class="mb-1 flex justify-between font-display text-[15px] font-bold uppercase">
+          <span class="truncate">{{ line.name }}</span>
+          <span [class]="textColor(line.percentage)">{{ line.percentage }}%</span>
+        </div>
+        <div class="h-2 overflow-hidden rounded-sm bg-track-night">
+          <div class="h-full transition-all duration-300" [class]="barColor(line.percentage)" [style.width.%]="line.percentage"></div>
+        </div>
+      </div>
+    } @empty {
+      <p class="text-sm text-white/50">Aucune ligne.</p>
+    }
+  </div>
+</section>

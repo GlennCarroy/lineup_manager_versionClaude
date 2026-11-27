@@ -1,17 +1,17 @@
 @if (jam(); as current) {
-  <div class="fixed inset-0 z-40 bg-black/60" (click)="closed.emit()"></div>
+  <div class="fixed inset-0 z-40 bg-black/65" (click)="closed.emit()"></div>
 
   <aside
     role="dialog"
     aria-modal="true"
     aria-labelledby="penalty-title"
-    class="fixed inset-x-0 bottom-0 z-50 max-h-[80vh] overflow-y-auto rounded-t-sm border-t border-track-line bg-track-panel p-5 shadow-2xl md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[28rem] md:rounded-none md:border-l md:border-t-0"
+    class="fixed inset-x-0 bottom-0 z-50 flex max-h-[85vh] flex-col rounded-t-sm border-t border-track-line bg-track-panel shadow-2xl md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[31rem] md:rounded-none md:border-l md:border-t-0"
   >
-    <header class="mb-4 flex items-start justify-between">
+    <header class="flex shrink-0 items-start justify-between border-b border-track-line px-6 pb-4 pt-5">
       <div>
-        <p class="font-display text-xs font-bold uppercase tracking-[0.3em] text-hot">Pénalités</p>
-        <h2 id="penalty-title" class="font-display text-3xl font-extrabold uppercase leading-none">
-          Jam {{ current.jamNumber }} <span class="text-white/40">· {{ current.lineName }}</span>
+        <p class="mb-1 font-display text-sm font-bold uppercase tracking-[0.3em] text-hot">Pénalités</p>
+        <h2 id="penalty-title" class="font-display text-4xl font-extrabold uppercase leading-[0.95] md:text-[44px]">
+          Jam {{ current.jamNumber }} <span class="text-white/55">· {{ current.lineName }}</span>
         </h2>
       </div>
 
@@ -19,43 +19,79 @@
         type="button"
         (click)="closed.emit()"
         aria-label="Fermer"
-        class="rounded-sm px-3 py-1 font-display text-xl font-bold text-white/60 transition hover:text-white"
+        class="size-11 shrink-0 rounded-sm border border-track-line bg-track-night text-lg text-white transition hover:border-white/50"
       >
         ✕
       </button>
     </header>
 
-    <p class="mb-4 text-sm text-white/50">Clique sur une joueuse pour ajouter une pénalité à ce jam.</p>
-
-    <div class="grid grid-cols-2 gap-3">
+    <div class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-6 py-4">
       @for (player of players(); track player.playerId) {
-        <div>
-          <button
-            type="button"
-            (click)="penaltyAdded.emit(player.playerId)"
-            [disabled]="countInMatch(player.playerId) >= maxPenalties"
-            class="block w-full text-left disabled:cursor-not-allowed"
-            [attr.aria-label]="'Ajouter une pénalité à ' + player.derbyName"
+        @let classes = tone(player.playerId);
+        @let inMatch = countInMatch(player.playerId);
+        <div class="flex min-h-[72px] shrink-0 items-stretch overflow-hidden rounded-sm border bg-track-night" [class]="classes.row">
+          <span
+            class="flex w-16 shrink-0 items-center justify-center font-display text-[32px] font-extrabold"
+            [class]="classes.number"
           >
-            <app-player-card [player]="player" [penalties]="countInMatch(player.playerId)" />
-          </button>
+            {{ player.playerId }}
+          </span>
 
-          <div class="mt-1 flex items-center justify-end text-xs uppercase tracking-wider text-white/60">
-            @if (countInJam(player.playerId) > 0) {
-              <button
-                type="button"
-                (click)="penaltyRemoved.emit(player.playerId)"
-                aria-label="Retirer une pénalité"
-                class="rounded-sm border border-track-line px-4 py-2.5 font-display font-bold text-white/70 transition hover:text-white"
-              >
-                −1
-              </button>
-            }
+          <div class="flex min-w-0 flex-1 flex-col justify-center gap-2 px-3.5 py-2.5">
+            <div class="flex items-baseline gap-2">
+              <span class="truncate font-display text-[23px] font-bold uppercase leading-none">{{ player.derbyName }}</span>
+              <span class="shrink-0 text-xs uppercase tracking-wider text-white/70">{{ role(player) }}</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="flex flex-1 gap-[3px]" aria-hidden="true">
+                @for (segment of segments; track segment) {
+                  <span class="h-2 flex-1 rounded-[1px]" [class]="segment < inMatch ? classes.segment : 'bg-track-line'"></span>
+                }
+              </span>
+              <span class="font-display text-xl font-extrabold" [class]="classes.count">{{ inMatch }}/{{ maxPenalties }}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pr-2.5">
+            <button
+              type="button"
+              (click)="penaltyRemoved.emit(player.playerId)"
+              [disabled]="countInJam(player.playerId) === 0"
+              [attr.aria-label]="'Retirer une pénalité à ' + player.derbyName"
+              class="size-12 rounded-sm border border-track-line text-2xl text-white transition hover:border-white/50 disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              (click)="penaltyAdded.emit(player.playerId)"
+              [disabled]="inMatch >= maxPenalties"
+              [attr.aria-label]="'Ajouter une pénalité à ' + player.derbyName"
+              class="h-12 w-14 rounded-sm font-display text-[28px] font-extrabold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-30"
+              [class]="classes.plus"
+            >
+              +
+            </button>
           </div>
         </div>
       } @empty {
-        <p class="col-span-2 py-8 text-center text-sm text-white/50">Aucune joueuse à pénaliser pour cette ligne.</p>
+        <p class="py-8 text-center text-sm text-white/50">Aucune joueuse à pénaliser pour cette ligne.</p>
       }
     </div>
+
+    <footer class="flex shrink-0 items-center justify-between border-t border-track-line px-6 pb-4.5 pt-3.5">
+      <ul class="flex gap-4 text-xs uppercase tracking-wider text-white/80">
+        <li class="flex items-center gap-1.5"><span class="h-2 w-3 bg-warn"></span>4</li>
+        <li class="flex items-center gap-1.5"><span class="h-2 w-3 bg-hot"></span>6</li>
+        <li class="flex items-center gap-1.5"><span class="h-2 w-3 bg-track-muted"></span>7 : bloquée</li>
+      </ul>
+      <button
+        type="button"
+        (click)="closed.emit()"
+        class="min-h-12 rounded-sm bg-neon px-7 font-display text-lg font-extrabold uppercase tracking-[0.12em] text-track-night transition hover:brightness-110"
+      >
+        Terminé
+      </button>
+    </footer>
   </aside>
 }

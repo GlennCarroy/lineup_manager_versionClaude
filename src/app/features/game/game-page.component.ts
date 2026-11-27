@@ -2,13 +2,22 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { RouterLink } from '@angular/router';
 
 import { GameService } from '../../services/game.service';
+import { JammerSummaryCardComponent } from './jammer-summary-card/jammer-summary-card.component';
 import { JamsZoneComponent } from './jams-zone/jams-zone.component';
-import { StatsZoneComponent } from './stats-zone/stats-zone.component';
+import { LineLeadCardComponent } from './line-lead-card/line-lead-card.component';
+import { ScoreboardComponent } from './scoreboard/scoreboard.component';
 import { TrackZoneComponent } from './track-zone/track-zone.component';
 
 @Component({
   selector: 'app-game-page',
-  imports: [RouterLink, TrackZoneComponent, StatsZoneComponent, JamsZoneComponent],
+  imports: [
+    RouterLink,
+    ScoreboardComponent,
+    TrackZoneComponent,
+    LineLeadCardComponent,
+    JammerSummaryCardComponent,
+    JamsZoneComponent,
+  ],
   templateUrl: './game-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
